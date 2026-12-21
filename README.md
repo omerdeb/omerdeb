@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/card.svg" alt="omer.deb — AI agents, LLM infrastructure, and Linux cybersecurity" width="100%"></p>
 
-<p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omerdeb">YouTube</a> · <a href="https://kick.com/m3lonxd">Kick</a> · <a href="https://computeruselinux.vercel.app">computer-use-linux site</a></p>
+<p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omerdeb">YouTube</a> · <a href="https://kick.com/omerdeb">Kick</a> · <a href="https://computeruselinux.vercel.app">computer-use-linux site</a></p>
 
 ### Projects
 
