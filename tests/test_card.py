@@ -25,7 +25,7 @@ FONT_B64 = base64.b64encode(b"fake-font").decode()
 
 class BuildCardTests(unittest.TestCase):
     def setUp(self):
-        self.svg = card.build("m3lonxd", FONT_B64, fake_png(120, 80))
+        self.svg = card.build("omer.deb", FONT_B64, fake_png(120, 80))
         self.root = ET.fromstring(self.svg)
 
     def test_is_well_formed_svg_root(self):
@@ -39,12 +39,12 @@ class BuildCardTests(unittest.TestCase):
     def test_accessibility_attributes(self):
         self.assertEqual(self.root.get("role"), "img")
         label = self.root.get("aria-label")
-        self.assertIn("m3lonxd", label)
+        self.assertIn("omer.deb", label)
         self.assertIn(card.FOCUS, label)
         self.assertIn(card.PROJECTS, label)
 
     def test_identity_tag_is_uppercased(self):
-        self.assertIn("M3LONXD / GITHUB", self.svg)
+        self.assertIn("OMER.DEB / GITHUB", self.svg)
 
     def test_figure_is_positioned_from_png_header(self):
         svgs = [e for e in self.root.iter(SVG_NS + "svg") if e is not self.root]
@@ -66,7 +66,7 @@ class BuildCardTests(unittest.TestCase):
         self.assertIn("steps(10)", self.svg)  # 80 // 8
 
     def test_deterministic_rendering(self):
-        again = card.build("m3lonxd", FONT_B64, fake_png(120, 80))
+        again = card.build("omer.deb", FONT_B64, fake_png(120, 80))
         self.assertEqual(self.svg, again)
 
     def test_login_changes_output(self):
@@ -180,7 +180,7 @@ class MainTests(unittest.TestCase):
     def test_main_writes_both_svgs(self):
         with tempfile.TemporaryDirectory() as tmp:
             argv = sys.argv
-            sys.argv = ["card.py", "m3lonxd", tmp]
+            sys.argv = ["card.py", "omer.deb", tmp]
             try:
                 card.main()
             finally:
@@ -192,7 +192,7 @@ class MainTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "nested" / "dir"
             argv = sys.argv
-            sys.argv = ["card.py", "m3lonxd", str(out)]
+            sys.argv = ["card.py", "omer.deb", str(out)]
             try:
                 card.main()
             finally:
