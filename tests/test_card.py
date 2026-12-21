@@ -102,8 +102,8 @@ class BuildCardTests(unittest.TestCase):
 
 class GiantTextTests(unittest.TestCase):
     def test_rect_count_matches_glyph_pixels(self):
-        expected = sum(row.count("#") for ch in "M3LON" for row in card.GLYPHS[ch])
-        self.assertEqual(card.giant("M3LON", 0, 0, 10).count("<rect"), expected)
+        expected = sum(row.count("#") for ch in "OMER.DEB" for row in card.GLYPHS[ch])
+        self.assertEqual(card.giant("OMER.DEB", 0, 0, 10).count("<rect"), expected)
 
     def test_bottom_two_rows_use_dither(self):
         out = card.giant("L", 0, 0, 10)

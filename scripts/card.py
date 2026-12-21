@@ -2,7 +2,7 @@
 
 Katmanlar (arkadan öne):
   1. mavi zemin
-  2. dev piksel "M3LON" yazısı (krem, alt satırlar dither)
+  2. dev piksel "OMER.DEB" yazısı (krem, alt satırlar dither)
   3. figür: assets/card-figure.png; saydam dış, mavi silüet içi, krem noktalar.
      Silüetin mavi içi arkadaki yazıyı örter; halkanın ortası saydam kalır.
   4. ön yazılar: kimlik, istatistikler ve figürün üzerinden geçen proje şeridi
@@ -40,6 +40,11 @@ GLYPHS = {
     "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
     "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
     "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+    "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    ".": [".....", ".....", ".....", ".....", ".##..", ".##..", "....."],
 }
 
 
@@ -80,8 +85,8 @@ def build(login, font_b64, fig_png):
            f'<rect class="scan" width="{fw}" height="{fh}" fill="{BLUE}"/></svg>')
     css.append(f".scan{{--h:{fh}px;animation:drop 1.1s steps({fh // 8}) .5s forwards}}")
 
-    # arka: dev yazı (N dedenin başının, O kolunun arkasına düşer)
-    back = giant("M3LON", 90, 34, 22)
+    # arka: dev yazı (figürün solunda okunaklı, sağ ucu figüre yaslanır)
+    back = giant("OMER.DEB", 40, 74, 12)
     css.append(".back{animation:on .6s steps(4) .1s forwards}")
 
     # ön: kimlik, odak cümlesi ve alanlar (sabit; sayı yok, eskimez)

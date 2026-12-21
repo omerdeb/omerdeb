@@ -23,7 +23,7 @@ class TestCardSvgEdges(unittest.TestCase):
         svg = card.stack_svg("AAAA")
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
-        g = card.giant("M3LON", 0, 0, 10)
+        g = card.giant("OMER.DEB", 0, 0, 10)
         self.assertIn("url(#d50)", g)
 
 
