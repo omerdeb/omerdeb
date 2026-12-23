@@ -1,6 +1,6 @@
 <p align="center"><img src="assets/card.svg" alt="omer.deb — AI agents, LLM infrastructure, and Linux cybersecurity" width="100%"></p>
 
-<p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omerdeb">YouTube</a> · <a href="https://kick.com/omerdeb">Kick</a> · <a href="https://computeruselinux.vercel.app">computer-use-linux site</a></p>
+<p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omer_deb">YouTube</a> · <a href="https://kick.com/omerdeb">Kick</a> · <a href="https://computeruselinux.vercel.app">computer-use-linux site</a></p>
 
 ### Projects
 
@@ -11,7 +11,6 @@
 | [**NexGuard**](https://github.com/omerdeb/nexguard) · [site](https://nexguard.duckdns.org) | ![stars](https://img.shields.io/github/stars/omerdeb/nexguard?style=flat-square&color=22d3ee&label=) | Self-hosted Linux server security panel & local SIEM with OPSEC audit, DDoS watch, 3D attack map, and honeypot | Python |
 | [**Colab LLM Launcher**](https://github.com/omerdeb/colab-llm-launcher) | ![stars](https://img.shields.io/github/stars/omerdeb/colab-llm-launcher?style=flat-square&color=a78bfa&label=) | Multi-model, multi-GPU Google Colab LLM launcher with OpenAI-compatible API and SSH tunnel | Shell |
 | [**MAD68 Linux**](https://github.com/omerdeb/mad68-linux) · [releases](https://github.com/omerdeb/mad68-linux/releases) | ![stars](https://img.shields.io/github/stars/omerdeb/mad68-linux?style=flat-square&color=2CE07F&label=) | Native Rust driver & configurator for FGG MADLIONS Hall-Effect keyboards (Rapid Trigger, SOCD/Snap Tap, RGB & Macros) | Rust |
-| [**Korun**](https://github.com/omerdeb/korun) | ![stars](https://img.shields.io/github/stars/omerdeb/korun?style=flat-square&color=38bdf8&label=) | Self-hosted TR/EN SearXNG search engine that verifies domains against official Türkiye directories to flag impersonation | Python |
 | [**NexSearch**](https://github.com/omerdeb/nexsearch) · [site](https://nexsearchh.vercel.app) | ![stars](https://img.shields.io/github/stars/omerdeb/nexsearch?style=flat-square&color=94a3b8&label=) | Privacy-focused TR/EN search page that routes every search and site through a web relay | HTML / JS |
 
 ### Open Source
