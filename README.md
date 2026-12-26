@@ -2,18 +2,6 @@
 
 <p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omer_deb">YouTube</a> · <a href="https://kick.com/omerdeb">Kick</a> · <a href="https://omerdeb.vercel.app">Site</a> · <a href="https://github.com/omerdeb/skydive-linux">Skydive Linux</a></p>
 
-### Featured
-
-<p align="center">
-  <a href="https://github.com/omerdeb/skydive-linux">
-    <img src="https://raw.githubusercontent.com/omerdeb/skydive-linux/main/docs/demo-preview.webp" alt="Skydive Linux — native local-voice desktop assistant for KDE Plasma on Wayland" width="100%">
-  </a>
-</p>
-
-<p align="center">
-  <strong><a href="https://github.com/omerdeb/skydive-linux">Skydive Linux</a></strong> — Local GPU Whisper, real KWin blur glass, AT-SPI clicks without hijacking your cursor, BYO subscription or Ollama. Written in Rust.
-</p>
-
 ### Projects
 
 | Project | Stars | Description | Stack |
