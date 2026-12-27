@@ -1,8 +1,11 @@
 """Unit tests for scripts/badges.py. No network access."""
+import io
 import sys
 import unittest
+import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
@@ -39,6 +42,15 @@ class Badges(unittest.TestCase):
 
     def test_clones(self):
         self.assertEqual(texts(badges.clones_badge({"label": "Clones", "message": "1.1k", "color": "1b5ea8"})), ["clones", "1.1k"])
+
+    def test_asks_again_when_github_stumbles(self):
+        def fail(code):
+            return urllib.error.HTTPError("u", code, "", {}, None)
+        with mock.patch("time.sleep"), mock.patch("urllib.request.urlopen", side_effect=[fail(503), fail(502), io.BytesIO(b"[1]")]):
+            self.assertEqual(badges.get("x", "t"), [1])
+        with mock.patch("time.sleep"), mock.patch("urllib.request.urlopen", side_effect=fail(404)) as asked:
+            self.assertRaises(urllib.error.HTTPError, badges.get, "x", "t")
+            self.assertEqual(asked.call_count, 1)
 
     def test_escapes(self):
         self.assertEqual(texts(badges.badge("a<b", "&", "#ffffff")), ["a<b", "&"])
