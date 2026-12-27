@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/cards.py", "assets/card-font.woff2", "assets/card-eyes.png", "assets/card-hand.png", ".github/workflows/profile.yml"]
+    paths: ["scripts/cards.py", "scripts/badges.py", "assets/card-font.woff2", "assets/card-eyes.png", "assets/card-hand.png", ".github/workflows/profile.yml"]
 
 permissions:
   contents: write
@@ -28,6 +28,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/cards.py "${{ github.repository_owner }}" dist
+
+      - name: Star, download and release badges
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/badges.py "${{ github.repository_owner }}" dist
 
       - name: Compare with published cards
         id: diff
