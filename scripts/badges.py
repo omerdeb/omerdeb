@@ -31,6 +31,11 @@ def get(path, token):
         return json.load(r)
 
 
+def get_json(url):
+    with urllib.request.urlopen(url, timeout=30) as r:
+        return json.load(r)
+
+
 def short(n):
     """1234 -> 1.2k"""
     if n < 1000:
@@ -83,6 +88,10 @@ def badges(repo, stars, releases, color):
     return made
 
 
+def clones_badge(data):
+    return badge(data["label"].lower(), str(data["message"]), "#" + data["color"])
+
+
 def main():
     login, out = sys.argv[1:3]
     token = os.environ["GITHUB_TOKEN"]
@@ -97,6 +106,11 @@ def main():
             with open(os.path.join(out, name), "w") as f:
                 f.write(svg)
             print(name)
+    # Tekil klon sayısını computer-use-linux kendi `badges` dalında biriktirir.
+    clones = get_json(f"https://raw.githubusercontent.com/{login}/computer-use-linux/badges/clones.json")
+    with open(os.path.join(out, "computer-use-linux-clones.svg"), "w") as f:
+        f.write(clones_badge(clones))
+    print("computer-use-linux-clones.svg")
 
 
 if __name__ == "__main__":

@@ -37,6 +37,9 @@ class Badges(unittest.TestCase):
     def test_nothing_to_download_without_a_release(self):
         self.assertEqual(sorted(badges.badges("x", 1, [], "#3a8bff")), ["x-stars-only.svg", "x-stars.svg"])
 
+    def test_clones(self):
+        self.assertEqual(texts(badges.clones_badge({"label": "Clones", "message": "1.1k", "color": "1b5ea8"})), ["clones", "1.1k"])
+
     def test_escapes(self):
         self.assertEqual(texts(badges.badge("a<b", "&", "#ffffff")), ["a<b", "&"])
 
