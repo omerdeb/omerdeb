@@ -21,6 +21,7 @@ SVG_NS = "{http://www.w3.org/2000/svg}"
 
 def repo(commits=0, langs=()):
     return {
+        "name": "repo",
         "stargazerCount": 0,
         "defaultBranchRef": {"target": {"history": {"totalCount": commits}}},
         "languages": {"edges": [{"size": s, "node": {"name": n, "color": "#000"}} for n, s in langs]},
@@ -204,7 +205,7 @@ class MainTests(unittest.TestCase):
             out = os.path.join(tmp, "dist")
             with mock.patch.object(cards, "fetch", return_value=u):
                 self.run_main(["cards.py", "me", out], {"GITHUB_TOKEN": "t"})
-            for name in ("stats.svg", "langs.svg"):
+            for name in ("card.svg", "stats.svg", "langs.svg"):
                 ET.parse(os.path.join(out, name))
 
 

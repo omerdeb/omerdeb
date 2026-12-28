@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/cards.py", "scripts/badges.py", "assets/card-font.woff2", "assets/card-serif.woff2", "assets/card-march.png", "assets/card-penguin.png", ".github/workflows/profile.yml"]
+    paths: ["scripts/card.py", "scripts/cards.py", "scripts/badges.py", "assets/card-font.woff2", "assets/card-serif.woff2", "assets/card-figure.png", "assets/card-march.png", "assets/card-penguin.png", ".github/workflows/profile.yml"]
 
 permissions:
   contents: write
@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Stats and language cards
+      - name: Header, stats and language cards
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/cards.py "${{ github.repository_owner }}" dist

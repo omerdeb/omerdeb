@@ -1,4 +1,4 @@
-"""Profil kartlarını (istatistik + diller) GitHub GraphQL verisinden SVG olarak üretir.
+"""Profil kartlarını (başlık + istatistik + diller) GitHub GraphQL verisinden SVG olarak üretir.
 
 Kullanım: GITHUB_TOKEN=... python3 scripts/cards.py <kullanıcı> <çıktı-dizini>
 Yalnızca herkese açık, çatal olmayan depolar sayılır.
@@ -10,6 +10,8 @@ import sys
 import urllib.request
 from html import escape
 
+import card
+
 QUERY = """
 query($login: String!) {
   user(login: $login) {
@@ -18,6 +20,7 @@ query($login: String!) {
     repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
       totalCount
       nodes {
+        name
         stargazerCount
         defaultBranchRef { target { ... on Commit { history { totalCount } } } }
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
@@ -113,7 +116,8 @@ def stats_card(user):
     return frame(400, 196, "Activity", "\n".join(lines))
 
 
-def langs_card(user):
+def language_totals(user):
+    """Herkese açık, çatal olmayan depolardaki toplam bayt, dil başına."""
     totals = {}
     for repo in user["repositories"]["nodes"]:
         for edge in repo["languages"]["edges"]:
@@ -121,6 +125,11 @@ def langs_card(user):
             if name in SKIP_LANGS:
                 continue
             totals[name] = totals.get(name, 0) + edge["size"]
+    return totals
+
+
+def langs_card(user):
+    totals = language_totals(user)
     top = sorted(totals.items(), key=lambda kv: kv[1], reverse=True)[:6]
     whole = sum(size for _, size in top)
     if not whole:
@@ -148,6 +157,13 @@ def langs_card(user):
     return frame(400, 196, "Languages", penguin + "\n" + "\n".join(bar) + "\n" + "\n".join(legend))
 
 
+def header_card(login, user):
+    with open(os.path.join(ASSETS, "card-figure.png"), "rb") as f:
+        figure_png = f.read()
+    return card.build("omer.deb", _b64(FONT_FILE), _b64(SERIF_FILE), figure_png,
+                      card.live(login, user, language_totals(user)))
+
+
 def main():
     login, out = sys.argv[1], sys.argv[2]
     token = os.environ.get("GITHUB_TOKEN")
@@ -155,10 +171,10 @@ def main():
         raise SystemExit("GITHUB_TOKEN gerekli")
     user = fetch(login, token)
     os.makedirs(out, exist_ok=True)
-    for name, svg in (("stats.svg", stats_card(user)), ("langs.svg", langs_card(user))):
+    for name, svg in (("card.svg", header_card(login, user)), ("stats.svg", stats_card(user)), ("langs.svg", langs_card(user))):
         with open(os.path.join(out, name), "w", encoding="utf-8") as f:
             f.write(svg)
-    print(f"{out}/stats.svg, {out}/langs.svg yazıldı")
+    print(f"{out}: card.svg, stats.svg, langs.svg yazıldı")
 
 
 if __name__ == "__main__":

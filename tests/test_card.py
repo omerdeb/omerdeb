@@ -22,12 +22,13 @@ def fake_png(w=120, h=80):
 
 
 FONT_B64 = base64.b64encode(b"fake-font").decode()
+DATA = {"stack": "Rust · Python", "stars": "65 stars · 9 public repos", "projects": "one · two"}
 SERIF_B64 = base64.b64encode(b"fake-serif").decode()
 
 
 class BuildCardTests(unittest.TestCase):
     def setUp(self):
-        self.svg = card.build("omer.deb", FONT_B64, SERIF_B64, fake_png(120, 80))
+        self.svg = card.build("omer.deb", FONT_B64, SERIF_B64, fake_png(120, 80), DATA)
         self.root = ET.fromstring(self.svg)
 
     def test_is_well_formed_svg_root(self):
@@ -43,7 +44,8 @@ class BuildCardTests(unittest.TestCase):
         label = self.root.get("aria-label")
         self.assertIn("omer.deb", label)
         self.assertIn(card.FOCUS, label)
-        self.assertIn(card.PROJECTS, label)
+        self.assertIn(DATA["projects"], label)
+        self.assertIn(DATA["stars"], label)
 
     def test_identity_tag_is_uppercased(self):
         self.assertIn("OMER.DEB / GITHUB", self.svg)
@@ -58,7 +60,7 @@ class BuildCardTests(unittest.TestCase):
 
     def test_figure_png_is_embedded_as_base64(self):
         png = fake_png()
-        self.assertIn(base64.b64encode(png).decode(), card.build("x", FONT_B64, SERIF_B64, png))
+        self.assertIn(base64.b64encode(png).decode(), card.build("x", FONT_B64, SERIF_B64, png, DATA))
 
     def test_font_is_embedded(self):
         self.assertIn(f"data:font/woff2;base64,{FONT_B64}", self.svg)
@@ -68,23 +70,22 @@ class BuildCardTests(unittest.TestCase):
         self.assertIn("--h:40px", self.svg)
 
     def test_deterministic_rendering(self):
-        again = card.build("omer.deb", FONT_B64, SERIF_B64, fake_png(120, 80))
+        again = card.build("omer.deb", FONT_B64, SERIF_B64, fake_png(120, 80), DATA)
         self.assertEqual(self.svg, again)
 
     def test_login_changes_output(self):
-        other = card.build("someone", FONT_B64, SERIF_B64, fake_png(120, 80))
+        other = card.build("someone", FONT_B64, SERIF_B64, fake_png(120, 80), DATA)
         self.assertNotEqual(self.svg, other)
         self.assertIn("SOMEONE / GITHUB", other)
 
     def test_xml_special_characters_in_login_are_escaped(self):
-        svg = card.build('a<b>&"c', FONT_B64, SERIF_B64, fake_png())
+        svg = card.build('a<b>&"c', FONT_B64, SERIF_B64, fake_png(), DATA)
         ET.fromstring(svg)  # must still parse
         self.assertNotIn("A<B>", svg)
         self.assertIn("A&lt;B&gt;&amp;", svg)
 
     def test_every_row_is_rendered(self):
-        for key, value in card.ROWS:
-            self.assertIn(key.upper(), self.svg)
+        for value in (card.AGENTS, card.SECURITY, card.SYSTEM, *DATA.values()):
             self.assertIn(value, self.svg)
 
     def test_intro_lines_rendered(self):
@@ -101,6 +102,31 @@ class BuildCardTests(unittest.TestCase):
     def test_only_two_colours_are_used(self):
         colours = set(re.findall(r"#[0-9a-fA-F]{6}\b", self.svg + card.stack_svg(FONT_B64)))
         self.assertEqual(colours, {card.BLUE, card.CREAM})
+
+
+def node(name, stars):
+    return {"name": name, "stargazerCount": stars}
+
+
+class LiveDataTests(unittest.TestCase):
+    USER = {"repositories": {"totalCount": 4, "nodes": [node("small", 1), node("me", 50), node("big", 1200), node("mid", 9)]}}
+
+    def test_projects_are_ranked_by_stars_without_the_profile_repo(self):
+        self.assertEqual(card.live("Me", self.USER, {})["projects"], "big · mid · small")
+
+    def test_stars_are_summed_over_every_repo(self):
+        self.assertEqual(card.live("me", self.USER, {})["stars"], "1,260 stars · 4 public repos")
+
+    def test_stack_follows_the_language_sizes_and_skips_markup(self):
+        self.assertEqual(card.live("me", self.USER, {"Python": 5, "HTML": 99, "Rust": 4})["stack"], "Python · Rust")
+        self.assertEqual(card.live("me", self.USER, {"Python": 5, "HTML": 99, "Rust": 6})["stack"], "Rust · Python")
+
+    def test_long_lists_are_cut_at_a_whole_name(self):
+        self.assertEqual(card.fit(["aaaa", "bbbb", "cccc"], 11), "aaaa · bbbb")
+
+    def test_empty_account(self):
+        data = card.live("me", {"repositories": {"totalCount": 0, "nodes": []}}, {})
+        self.assertEqual(data, {"stack": "-", "stars": "0 stars · 0 public repos", "projects": "-"})
 
 
 class IconTests(unittest.TestCase):
@@ -146,31 +172,20 @@ class StackSvgTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
-    def test_main_writes_both_svgs(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            argv = sys.argv
-            sys.argv = ["card.py", "omer.deb", tmp]
-            try:
-                card.main()
-            finally:
-                sys.argv = argv
-            for name in ("card.svg", "stack.svg"):
-                ET.parse(Path(tmp) / name)
-
-    def test_main_creates_missing_output_directory(self):
+    def test_main_writes_the_stack_strip_and_creates_the_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "nested" / "dir"
             argv = sys.argv
-            sys.argv = ["card.py", "omer.deb", str(out)]
+            sys.argv = ["card.py", str(out)]
             try:
                 card.main()
             finally:
                 sys.argv = argv
-            self.assertTrue((out / "card.svg").is_file())
+            ET.parse(out / "stack.svg")
 
-    def test_committed_assets_still_parse(self):
-        for name in ("card.svg", "stack.svg"):
-            ET.parse(ROOT / "assets" / name)
+    def test_committed_stack_strip_is_up_to_date(self):
+        font = base64.b64encode((ROOT / "assets" / "card-font.woff2").read_bytes()).decode()
+        self.assertEqual((ROOT / "assets" / "stack.svg").read_text(encoding="utf-8"), card.stack_svg(font))
 
 
 if __name__ == "__main__":

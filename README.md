@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/card.svg" alt="omer.deb — AI agents, LLM infrastructure, and Linux cybersecurity" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/omerdeb/omerdeb/output/card.svg" alt="omer.deb — AI agents, LLM infrastructure, and Linux cybersecurity" width="100%"></p>
 
 <p align="center"><a href="https://x.com/omer_deb">X</a> · <a href="https://www.youtube.com/@omer_deb">YouTube</a> · <a href="https://kick.com/omerdeb">Kick</a> · <a href="https://omerdeb.vercel.app">Site</a> · <a href="https://github.com/omerdeb/skydive-linux">Skydive Linux</a></p>
 

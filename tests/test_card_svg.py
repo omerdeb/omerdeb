@@ -13,7 +13,7 @@ class TestCardSvgEdges(unittest.TestCase):
     def test_build_escapes_login_and_parses_as_xml(self):
         # Minimal valid 24-byte PNG signature + IHDR chunk (4x4 image).
         fake_png = b"\x89PNG\r\n\x1a\n" + (13).to_bytes(4, "big") + b"IHDR" + (4).to_bytes(4, "big") + (4).to_bytes(4, "big")
-        svg = card.build("m3<l>&n", "AAAA", "AAAA", fake_png)
+        svg = card.build("m3<l>&n", "AAAA", "AAAA", fake_png, {"stack": "-", "stars": "-", "projects": "-"})
         root = ET.fromstring(svg)
         self.assertTrue(root.tag.endswith("svg"))
         self.assertIn("M3&lt;L&gt;&amp;N / GITHUB", svg)

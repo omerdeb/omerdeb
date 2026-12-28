@@ -8,8 +8,8 @@ Katmanlar (arkadan öne):
   5. baskı plakası gibi çift çerçeve
 
 Çizimler Gemini ile üretilmiş gravürlerden kesilir; kod yalnız yerleştirir.
-İçerik sabittir (odak: AI ajanları ve siber güvenlik); GitHub verisi ya da token gerekmez.
-Kullanım: python3 scripts/card.py <kullanıcı> assets   (assets/card.svg ve assets/stack.svg üretir)
+Kartı cards.py canlı veriyle üretir ("Profile cards" işi, `output` dalı).
+Kullanım: python3 scripts/card.py assets   (yalnız sabit olan assets/stack.svg dosyasını üretir)
 """
 import base64
 import math
@@ -24,24 +24,49 @@ FS, CW = 14, 14 * 0.6
 SCALE = 2  # gravür iki kat çözünürlükte gömülür
 BAND = 44  # alt şeridin yüksekliği
 
-# Kartın içeriği bilerek sabit: sayı ve sürekli değişen bilgi yok.
+# Kimlik satırları sabittir; stack, yıldız ve projeler GitHub verisinden gelir.
 FOCUS = "AI agents and cyber security."
 INTRO = ["Tools that let agents act on real machines,", "and tools that keep those machines safe."]
-ROWS = [
-    ("Agents", "desktop and terminal control for AI"),
-    ("Security", "honeypots · attack maps · hardening"),
-    ("Stack", "Python · TypeScript · C++ · Rust · Bash"),
-    ("OS", "Linux"),
-]
+AGENTS = "desktop and terminal control for AI"
+SECURITY = "honeypots · attack maps · hardening"
+SYSTEM = "Linux"
 TITLE = "OMER.DEB"
-PROJECTS = "computer-use-linux · nexguard · colab-llm-launcher · zen-browser-lite"
+MARKUP = {"HTML", "CSS", "SCSS"}  # dil kartında görünür, stack satırında programlama dili sayılmaz
+STACK_CHARS, PROJECT_CHARS = 40, 80  # satıra sığan en uzun yazı
+
+
+def fit(names, limit):
+    """Adları ' · ' ile birleştirir; sınırı aşan ilk addan itibaren keser."""
+    out = ""
+    for name in names:
+        longer = f"{out} · {name}" if out else name
+        if len(longer) > limit:
+            break
+        out = longer
+    return out
+
+
+def live(login, user, totals):
+    """Karttaki canlı alanlar. totals: dil -> bayt (cards.language_totals)."""
+    repos = user["repositories"]
+    ranked = sorted((n for n in repos["nodes"] if n["name"].lower() != login.lower()),
+                    key=lambda n: (-n["stargazerCount"], n["name"]))
+    langs = sorted((k for k in totals if k not in MARKUP), key=lambda k: -totals[k])
+    stars, count = sum(n["stargazerCount"] for n in repos["nodes"]), repos["totalCount"]
+    return {
+        "stack": fit(langs[:5], STACK_CHARS) or "-",
+        "stars": f"{stars:,} star{'' if stars == 1 else 's'} · {count:,} public repo{'' if count == 1 else 's'}",
+        "projects": fit([n["name"] for n in ranked[:4]], PROJECT_CHARS) or "-",
+    }
 
 
 def png_size(png):
     return int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
 
 
-def build(login, font_b64, serif_b64, fig_png):
+def build(login, font_b64, serif_b64, fig_png, data):
+    rows = [("Agents", AGENTS), ("Security", SECURITY), ("Stack", data["stack"]), ("OS", SYSTEM), ("Stars", data["stars"])]
+    projects = data["projects"]
     css, front = [], []
 
     def appear(cls, at):
@@ -66,9 +91,9 @@ def build(login, font_b64, serif_b64, fig_png):
     for i, line in enumerate(INTRO):
         front.append(f'<text class="f2" x="{x}" y="{257 + i * 21}">{escape(line)}</text>')
     appear("f2", 0.6)
-    for n, (k, v) in enumerate(ROWS):
-        yy = 350 + n * 36
-        front.append(f'<g class="r{n}"><path d="M{x} {yy - 22.5}h424" stroke="{BLUE}"/>'
+    for n, (k, v) in enumerate(rows):
+        yy = 340 + n * 33
+        front.append(f'<g class="r{n}"><path d="M{x} {yy - 21.5}h428" stroke="{BLUE}"/>'
                      f'<text x="{x}" y="{yy}"><tspan style="font-size:11px;letter-spacing:1.5px">{escape(k.upper())}</tspan>'
                      f'<tspan x="{x + 11 * CW:.1f}">{escape(v)}</tspan></text></g>')
         appear(f"r{n}", 0.8 + n * 0.1)
@@ -76,9 +101,9 @@ def build(login, font_b64, serif_b64, fig_png):
     by = H - 12 - BAND
     front.append(f'<g class="pj"><rect x="12" y="{by}" width="{W - 24}" height="{BAND}" fill="{BLUE}"/>'
                  f'<text x="{x}" y="{by + 27}" style="fill:{CREAM}"><tspan style="font-size:11px;letter-spacing:1.5px">PROJECTS</tspan>'
-                 f'<tspan x="{x + 11 * CW:.1f}">{escape(PROJECTS)}</tspan></text></g>')
+                 f'<tspan x="{x + 11 * CW:.1f}">{escape(projects)}</tspan></text></g>')
 
-    label = (f"{login}: {FOCUS} {' '.join(INTRO)} " + "; ".join(f"{k}: {v}" for k, v in ROWS) + f"; Projects: {PROJECTS}.")
+    label = (f"{login}: {FOCUS} {' '.join(INTRO)} " + "; ".join(f"{k}: {v}" for k, v in rows) + f"; Projects: {projects}.")
     style = (
         f"@font-face{{font-family:T;src:url(data:font/woff2;base64,{font_b64}) format('woff2')}}"
         f"@font-face{{font-family:S;src:url(data:font/woff2;base64,{serif_b64}) format('woff2')}}"
@@ -141,16 +166,10 @@ def stack_svg(font_b64):
 
 
 def main():
-    login, out = sys.argv[1], Path(sys.argv[2])
-    assets = Path(__file__).resolve().parent.parent / "assets"
-    svg = build(login, base64.b64encode((assets / "card-font.woff2").read_bytes()).decode(),
-                base64.b64encode((assets / "card-serif.woff2").read_bytes()).decode(),
-                (assets / "card-figure.png").read_bytes())
+    out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    (out / "card.svg").write_text(svg, encoding="utf-8")
-    stack = stack_svg(base64.b64encode((assets / "card-font.woff2").read_bytes()).decode())
-    (out / "stack.svg").write_text(stack, encoding="utf-8")
-    print(f"card.svg: {len(svg)} bayt, stack.svg: {len(stack)} bayt")
+    font = Path(__file__).resolve().parent.parent / "assets" / "card-font.woff2"
+    (out / "stack.svg").write_text(stack_svg(base64.b64encode(font.read_bytes()).decode()), encoding="utf-8")
 
 
 if __name__ == "__main__":
