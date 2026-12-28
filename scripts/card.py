@@ -52,10 +52,10 @@ def live(login, user, totals):
     ranked = sorted((n for n in repos["nodes"] if n["name"].lower() != login.lower()),
                     key=lambda n: (-n["stargazerCount"], n["name"]))
     langs = sorted((k for k in totals if k not in MARKUP), key=lambda k: -totals[k])
-    stars, count = sum(n["stargazerCount"] for n in repos["nodes"]), repos["totalCount"]
+    stars = sum(n["stargazerCount"] for n in repos["nodes"])
     return {
         "stack": fit(langs[:5], STACK_CHARS) or "-",
-        "stars": f"{stars:,} star{'' if stars == 1 else 's'} · {count:,} public repo{'' if count == 1 else 's'}",
+        "stars": stars,
         "projects": fit([n["name"] for n in ranked[:4]], PROJECT_CHARS) or "-",
     }
 
@@ -64,8 +64,21 @@ def png_size(png):
     return int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")
 
 
+def pennant(stars):
+    """Sağ üstte çerçeveden sarkan kobalt flama: toplam yıldız."""
+    x, w, top, h = 768, 88, 12, 122
+    cx, number = x + w / 2, f"{stars:,}"
+    size = min(48, 138 / len(number))  # 5 karakter (1,234) de sığar
+    star = "M0-11L2.6-3.6L10.5-3.4L4.2 1.4L6.5 8.9L0 4.4L-6.5 8.9L-4.2 1.4L-10.5-3.4L-2.6-3.6Z"
+    return (f'<g class="st"><path d="M{x - 4} {top}h{w + 8}v{h + 6}l-{w / 2 + 4:g}-22l-{w / 2 + 4:g} 22z" fill="{CREAM}"/>'
+            f'<path d="M{x} {top}h{w}v{h}l-{w / 2:g}-20l-{w / 2:g} 20z" fill="{BLUE}"/>'
+            f'<path transform="translate({cx:g} 32)" d="{star}" fill="{CREAM}"/>'
+            f'<text class="s" x="{cx:g}" y="{69 + size * .3:.1f}" text-anchor="middle" style="fill:{CREAM};font-size:{size:g}px">{number}</text>'
+            f'<text x="{cx + .75:g}" y="103" text-anchor="middle" style="fill:{CREAM};font-size:11px;letter-spacing:1.5px">{"STAR" if stars == 1 else "STARS"}</text></g>')
+
+
 def build(login, font_b64, serif_b64, fig_png, data):
-    rows = [("Agents", AGENTS), ("Security", SECURITY), ("Stack", data["stack"]), ("OS", SYSTEM), ("Stars", data["stars"])]
+    rows = [("Agents", AGENTS), ("Security", SECURITY), ("Stack", data["stack"]), ("OS", SYSTEM)]
     projects = data["projects"]
     css, front = [], []
 
@@ -92,29 +105,33 @@ def build(login, font_b64, serif_b64, fig_png, data):
         front.append(f'<text class="f2" x="{x}" y="{257 + i * 21}">{escape(line)}</text>')
     appear("f2", 0.6)
     for n, (k, v) in enumerate(rows):
-        yy = 340 + n * 33
-        front.append(f'<g class="r{n}"><path d="M{x} {yy - 21.5}h428" stroke="{BLUE}"/>'
+        yy = 350 + n * 36
+        front.append(f'<g class="r{n}"><path d="M{x} {yy - 22.5}h428" stroke="{BLUE}"/>'
                      f'<text x="{x}" y="{yy}"><tspan style="font-size:11px;letter-spacing:1.5px">{escape(k.upper())}</tspan>'
                      f'<tspan x="{x + 11 * CW:.1f}">{escape(v)}</tspan></text></g>')
         appear(f"r{n}", 0.8 + n * 0.1)
+
+    front.append(pennant(data["stars"]))
+    css.append(".st{animation:fall .7s cubic-bezier(.2,.8,.3,1) 1.5s forwards}")
 
     by = H - 12 - BAND
     front.append(f'<g class="pj"><rect x="12" y="{by}" width="{W - 24}" height="{BAND}" fill="{BLUE}"/>'
                  f'<text x="{x}" y="{by + 27}" style="fill:{CREAM}"><tspan style="font-size:11px;letter-spacing:1.5px">PROJECTS</tspan>'
                  f'<tspan x="{x + 11 * CW:.1f}">{escape(projects)}</tspan></text></g>')
 
-    label = (f"{login}: {FOCUS} {' '.join(INTRO)} " + "; ".join(f"{k}: {v}" for k, v in rows) + f"; Projects: {projects}.")
+    label = (f"{login}: {FOCUS} {' '.join(INTRO)} " + "; ".join(f"{k}: {v}" for k, v in rows) + f"; Projects: {projects}; GitHub stars: {data['stars']:,}.")
     style = (
         f"@font-face{{font-family:T;src:url(data:font/woff2;base64,{font_b64}) format('woff2')}}"
         f"@font-face{{font-family:S;src:url(data:font/woff2;base64,{serif_b64}) format('woff2')}}"
         f"text{{font-family:T,'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;font-size:{FS}px;fill:{BLUE};white-space:pre}}"
         ".s{font-family:S,'Bodoni Moda',Didot,serif}"
         ".back,.f1,.f2,[class^=r]{opacity:0}"
+        ".st{transform:translateY(-160px)}@keyframes fall{to{transform:none}}"
         "@keyframes on{to{opacity:1}}"
         "@keyframes drop{to{transform:translateY(var(--h))}}"
         + "".join(css)
         + "@media (prefers-reduced-motion:reduce){*{animation:none!important}"
-        ".back,.f1,.f2,[class^=r]{opacity:1}.scan{display:none}}"
+        ".back,.f1,.f2,[class^=r]{opacity:1}.st{transform:none}.scan{display:none}}"
     )
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{escape(label)}">
 <style>{style}</style>

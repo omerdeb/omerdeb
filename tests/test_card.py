@@ -22,7 +22,7 @@ def fake_png(w=120, h=80):
 
 
 FONT_B64 = base64.b64encode(b"fake-font").decode()
-DATA = {"stack": "Rust · Python", "stars": "65 stars · 9 public repos", "projects": "one · two"}
+DATA = {"stack": "Rust · Python", "stars": 1265, "projects": "one · two"}
 SERIF_B64 = base64.b64encode(b"fake-serif").decode()
 
 
@@ -45,7 +45,7 @@ class BuildCardTests(unittest.TestCase):
         self.assertIn("omer.deb", label)
         self.assertIn(card.FOCUS, label)
         self.assertIn(DATA["projects"], label)
-        self.assertIn(DATA["stars"], label)
+        self.assertIn("GitHub stars: 1,265", label)
 
     def test_identity_tag_is_uppercased(self):
         self.assertIn("OMER.DEB / GITHUB", self.svg)
@@ -85,7 +85,7 @@ class BuildCardTests(unittest.TestCase):
         self.assertIn("A&lt;B&gt;&amp;", svg)
 
     def test_every_row_is_rendered(self):
-        for value in (card.AGENTS, card.SECURITY, card.SYSTEM, *DATA.values()):
+        for value in (card.AGENTS, card.SECURITY, card.SYSTEM, DATA["stack"], DATA["projects"], ">1,265</text>"):
             self.assertIn(value, self.svg)
 
     def test_intro_lines_rendered(self):
@@ -115,7 +115,7 @@ class LiveDataTests(unittest.TestCase):
         self.assertEqual(card.live("Me", self.USER, {})["projects"], "big · mid · small")
 
     def test_stars_are_summed_over_every_repo(self):
-        self.assertEqual(card.live("me", self.USER, {})["stars"], "1,260 stars · 4 public repos")
+        self.assertEqual(card.live("me", self.USER, {})["stars"], 1260)
 
     def test_stack_follows_the_language_sizes_and_skips_markup(self):
         self.assertEqual(card.live("me", self.USER, {"Python": 5, "HTML": 99, "Rust": 4})["stack"], "Python · Rust")
@@ -126,7 +126,7 @@ class LiveDataTests(unittest.TestCase):
 
     def test_empty_account(self):
         data = card.live("me", {"repositories": {"totalCount": 0, "nodes": []}}, {})
-        self.assertEqual(data, {"stack": "-", "stars": "0 stars · 0 public repos", "projects": "-"})
+        self.assertEqual(data, {"stack": "-", "stars": 0, "projects": "-"})
 
 
 class IconTests(unittest.TestCase):
