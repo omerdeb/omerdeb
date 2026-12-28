@@ -123,9 +123,9 @@ class StatsCardTests(unittest.TestCase):
 
 
 class FrameTests(unittest.TestCase):
-    def test_title_is_uppercased_in_banner_and_raw_in_label(self):
+    def test_title_in_heading_and_label(self):
         svg = cards.frame(300, 100, "Hello", "")
-        self.assertIn(">HELLO</text>", svg)
+        self.assertIn(">Hello</text>", svg)
         self.assertIn('aria-label="Hello"', svg)
 
     def test_title_is_xml_escaped(self):
@@ -136,7 +136,7 @@ class FrameTests(unittest.TestCase):
     def test_dimensions_and_border(self):
         svg = cards.frame(321, 123, "T", "")
         self.assertIn('width="321" height="123" viewBox="0 0 321 123"', svg)
-        self.assertIn('width="309" height="111" fill="none"', svg)
+        self.assertIn('width="311" height="113" fill="none"', svg)
 
     def test_inner_markup_is_embedded(self):
         self.assertIn('<g id="marker"/>', cards.frame(300, 100, "T", '<g id="marker"/>'))
@@ -144,27 +144,22 @@ class FrameTests(unittest.TestCase):
     def test_font_is_embedded_as_base64(self):
         self.assertIn("data:font/woff2;base64,", cards.frame(300, 100, "T", ""))
 
-    def test_banner_width_grows_with_title(self):
-        def w(title):
-            m = re.search(r'<rect x="18" y="14" width="([\d.]+)"', cards.frame(300, 100, title, ""))
-            return float(m.group(1))
-        self.assertGreater(w("LONGER TITLE"), w("TI"))
 
-
-class NetworkAndFigureTests(unittest.TestCase):
-    def test_network_draws_six_nodes_and_a_hub(self):
-        out = cards.network(50, 50)
-        self.assertEqual(out.count("<line"), 6)
-        self.assertEqual(out.count("<circle"), 7)
-
+class FigureAndFillTests(unittest.TestCase):
     def test_figure_embeds_png_with_position(self):
-        out = cards.figure("card-eyes.png", 1, 2, 3, 4)
+        out = cards.figure("card-march.png", 1, 2, 3, 4)
         self.assertIn('x="1" y="2" width="3" height="4"', out)
         self.assertIn("data:image/png;base64,iVBOR", out)
 
     def test_fills_cycle_has_six_entries_ending_in_none(self):
         self.assertEqual(len(cards.FILLS), 6)
         self.assertEqual(cards.FILLS[-1], "none")
+
+    def test_every_hatch_fill_is_defined_in_the_frame(self):
+        svg = cards.frame(300, 100, "T", "")
+        for fill in cards.FILLS:
+            if fill.startswith("url(#"):
+                self.assertIn(f'<pattern id="{fill[5:-1]}"', svg)
 
 
 class FetchTests(unittest.TestCase):
@@ -246,11 +241,11 @@ class EdgeCaseTests(unittest.TestCase):
         t = texts(cards.langs_card(user([repo(langs=langs)])))
         self.assertEqual(len([x for x in t if re.fullmatch(r"L\d", x)]), 6)
 
-    def test_sixth_language_bar_uses_blue_fallback_for_none_fill(self):
+    def test_sixth_language_bar_uses_paper_fallback_for_none_fill(self):
         svg = cards.langs_card(user([repo(langs=[(f"L{i}", 100 - i) for i in range(6)])]))
         bars = re.findall(r'<rect x="[\d.]+" y="52" width="[\d.]+" height="14" fill="([^"]+)"', svg)
         self.assertEqual(len(bars), 6)
-        self.assertEqual(bars[-1], cards.BLUE)
+        self.assertEqual(bars[-1], cards.CREAM)
         self.assertNotIn("none", bars)
 
     def test_long_language_name_keeps_svg_well_formed(self):
@@ -295,11 +290,8 @@ class EdgeCaseTests(unittest.TestCase):
     def test_frame_with_empty_title_is_valid(self):
         ET.fromstring(cards.frame(100, 100, "", ""))
 
-    def test_frame_long_title_widens_banner_without_breaking_svg(self):
-        svg = cards.frame(400, 196, "T" * 200, "")
-        ET.fromstring(svg)
-        m = re.search(r'<rect x="18" y="14" width="([\d.]+)"', svg)
-        self.assertGreater(float(m.group(1)), 1000)
+    def test_frame_long_title_keeps_svg_well_formed(self):
+        ET.fromstring(cards.frame(300, 100, "X" * 200, ""))
 
     def test_fetch_user_null_is_returned_as_none(self):
         resp = io.BytesIO(json.dumps({"data": {"user": None}}).encode())

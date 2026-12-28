@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/cards.py", "scripts/badges.py", "assets/card-font.woff2", "assets/card-eyes.png", "assets/card-hand.png", ".github/workflows/profile.yml"]
+    paths: ["scripts/cards.py", "scripts/badges.py", "assets/card-font.woff2", "assets/card-serif.woff2", "assets/card-march.png", "assets/card-penguin.png", ".github/workflows/profile.yml"]
 
 permissions:
   contents: write
