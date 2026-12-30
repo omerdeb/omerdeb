@@ -16,7 +16,8 @@ from html import escape
 REPOS = {
     "skydive-linux": "#3a8bff",
     "computer-use-linux": "#f2922b",
-    "zen-browser-lite": "#E37664",
+    "drowse": "#E37664",
+    "zen-browser-lite": "#E37664",  # drowse'un eski adı; ana dalındaki README hâlâ bu dosyaları okuyor
     "nexguard": "#22d3ee",
     "colab-llm-launcher": "#a78bfa",
     "nexsearch": "#94a3b8",
